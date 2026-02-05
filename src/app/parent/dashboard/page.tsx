@@ -140,4 +140,3 @@ export default async function ParentDashboardPage() {
         </div>
     );
 }
-}
