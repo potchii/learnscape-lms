@@ -17,6 +17,8 @@ import {
     Flag
 } from "lucide-react";
 
+import { QuizAttemptPageData, QuizSubmissionData, QuizSubmissionResponse } from "@/types/quiz";
+
 interface Question {
     id: string;
     order: number;

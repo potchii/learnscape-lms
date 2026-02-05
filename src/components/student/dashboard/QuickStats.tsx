@@ -1,3 +1,4 @@
+// Server Component - No interactivity needed
 interface Class {
     id: string;
     name: string;

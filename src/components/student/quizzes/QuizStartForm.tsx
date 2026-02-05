@@ -15,8 +15,15 @@ import {
     BarChart3
 } from "lucide-react";
 
+import { Quiz, QuizAttempt } from "@/types/quiz";
+
 interface QuizStartFormProps {
-    quiz: any;
+    quiz: Quiz & {
+        attempts?: QuizAttempt[];
+        _count?: {
+            questions: number;
+        };
+    };
     studentId: string;
 }
 

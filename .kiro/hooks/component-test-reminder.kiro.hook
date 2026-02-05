@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Component Test Reminder",
+  "description": "Remind to create/update tests when React components are modified",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/components/**/*.tsx",
+      "**/pages/**/*.tsx"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "🧪 TEST ENGINEER: React component modified! As your test-engineer agent, I need to ensure proper test coverage:\n\n**TDD Checklist:**\n1. **Test File Exists**: Check if corresponding `.test.tsx` or `.spec.tsx` file exists\n2. **Unit Tests**: Verify component rendering, props handling, and state changes\n3. **Integration Tests**: Test component interactions and data flow\n4. **Accessibility Tests**: Ensure ARIA labels, keyboard navigation, and screen reader compatibility\n5. **Visual Regression**: Add snapshot tests if UI elements changed\n6. **User Interaction Tests**: Test click handlers, form submissions, and user workflows\n\n**Next Steps:**\n- Run existing tests: `npm test -- --findRelatedTests [component-file]`\n- Update tests to cover new functionality\n- Ensure minimum 80% test coverage\n- Add accessibility testing with @testing-library/jest-dom\n\nWould you like me to help create or update the test file for this component?"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Database Migration Review",
+  "description": "Review database migrations for safety and performance",
+  "version": "1",
+  "when": {
+    "type": "fileCreated",
+    "patterns": [
+      "**/migrations/**/*.sql",
+      "**/migrations/**/*.ts",
+      "**/migrations/**/*.js"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "🏗️ ARCHITECTURE REVIEW: New database migration detected! As your performance-optimizer and security-auditor, I need to review this migration for:\n\n**🔒 Security & Safety:**\n1. **Data Loss Prevention**: Ensure no destructive operations without backups\n2. **Permission Checks**: Verify proper access controls and user permissions\n3. **Injection Prevention**: Check for SQL injection vulnerabilities in dynamic queries\n\n**⚡ Performance Impact:**\n1. **Index Strategy**: Analyze index additions/removals for query optimization\n2. **Lock Duration**: Estimate migration execution time and table locks\n3. **Resource Usage**: Check memory and CPU impact during migration\n4. **Rollback Plan**: Ensure safe rollback strategy exists\n\n**🏗️ Architecture Considerations:**\n1. **Breaking Changes**: Identify any breaking changes to existing code\n2. **Data Integrity**: Verify foreign key constraints and data validation\n3. **Scalability**: Assess impact on large datasets\n4. **Deployment Strategy**: Consider zero-downtime deployment requirements\n\nPlease share the migration file content so I can provide a comprehensive review and recommendations."
+  }
+}

@@ -367,7 +367,6 @@ model QuizAttempt {
   student Student      @relation(fields: [studentId], references: [id])
   answers QuizAnswer[]
 
-  @@unique([quizId, studentId]) // One attempt per student per quiz (unless maxAttempts > 1)
   @@map("quiz_attempts")
 }
 

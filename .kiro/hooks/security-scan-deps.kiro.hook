@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Security Scan Dependencies",
+  "description": "Run security audit when package.json is modified",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "package.json",
+      "package-lock.json",
+      "yarn.lock"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "🔒 SECURITY AUDIT: Dependency changes detected in package.json. As your security-auditor agent, I need to:\n\n1. **Run Security Audit**: Execute `npm audit` to check for known vulnerabilities\n2. **Analyze New Dependencies**: Review any new packages for security risks\n3. **Check License Compatibility**: Ensure new dependencies have compatible licenses\n4. **Validate Package Sources**: Verify packages are from trusted sources\n5. **Review Dependency Tree**: Check for suspicious or unnecessary transitive dependencies\n\nPlease run `npm audit` and share the results so I can provide a comprehensive security assessment."
+  }
+}

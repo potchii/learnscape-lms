@@ -1,31 +1,23 @@
 // src/app/student/dashboard/page.tsx
 import { requireSession } from "@/lib/session";
 import prisma from "@/lib/prisma";
-import Link from "next/link";
-import { UpcomingTasks } from "@/components/student/dashboard/UpcomingTasks";
-import { RecentActivity } from "@/components/student/dashboard/RecentActivity";
+import { DashboardStats } from "@/components/student/dashboard/DashboardStats";
+import { DashboardContent } from "@/components/student/dashboard/DashboardContent";
 
-interface DashboardData {
-    upcomingTasks: Array<{
+interface StudentDashboardData {
+    student: {
         id: string;
-        title: string;
-        type: 'ASSIGNMENT' | 'QUIZ';
-        dueDate: Date;
-        subject: string;
-        subjectColor: string;
-        status: 'PENDING' | 'SUBMITTED' | 'OVERDUE';
-        priority: 'HIGH' | 'MEDIUM' | 'LOW';
-    }>;
-    recentActivity: Array<{
-        id: string;
-        type: 'ANNOUNCEMENT' | 'MATERIAL' | 'GRADE' | 'SUBMISSION';
-        title: string;
-        description: string;
-        subject: string;
-        timestamp: Date;
-        link: string;
-    }>;
-    stats: {
+        studentNumber: string;
+        user: {
+            firstName: string;
+            lastName: string;
+        };
+        section: {
+            gradeLevel: number;
+            name: string;
+        };
+    };
+    initialStats?: {
         totalPending: number;
         overdueCount: number;
         averageGrade: number;
@@ -36,10 +28,24 @@ interface DashboardData {
 export default async function StudentDashboardPage() {
     const session = await requireSession(["STUDENT", "ADMIN"]);
 
+    // Lightweight query - only essential data for initial render
     const student = await prisma.student.findFirst({
         where: { userId: session.user.id },
-        include: {
-            section: true,
+        select: {
+            id: true,
+            studentNumber: true,
+            user: {
+                select: {
+                    firstName: true,
+                    lastName: true,
+                },
+            },
+            section: {
+                select: {
+                    gradeLevel: true,
+                    name: true,
+                },
+            },
         },
     });
 
@@ -54,75 +60,21 @@ export default async function StudentDashboardPage() {
         );
     }
 
-    // Fetch data for dashboard
-    const dashboardData = await getDashboardData(student.id);
-
     return (
         <div className="container mx-auto p-6 max-w-7xl">
-            {/* Header */}
+            {/* Header - Server Rendered for SEO */}
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-                <p className="text-gray-600 mt-2">Overview of your academic progress and activities</p>
+                <p className="text-gray-600 mt-2">
+                    Welcome back, {student.user.firstName}! • Grade {student.section.gradeLevel} • {student.section.name}
+                </p>
             </div>
 
-            {/* Stats Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="flex-shrink-0 h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
-                            <span className="text-red-600 font-semibold">{dashboardData.stats.totalPending}</span>
-                        </div>
-                        <div className="ml-4">
-                            <h3 className="text-sm font-medium text-gray-900">Pending Tasks</h3>
-                            <p className="text-sm text-gray-500">To be completed</p>
-                        </div>
-                    </div>
-                </div>
+            {/* Stats - Client Component for real-time updates */}
+            <DashboardStats studentId={student.id} />
 
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="flex-shrink-0 h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                            <span className="text-orange-600 font-semibold">{dashboardData.stats.overdueCount}</span>
-                        </div>
-                        <div className="ml-4">
-                            <h3 className="text-sm font-medium text-gray-900">Overdue</h3>
-                            <p className="text-sm text-gray-500">Past due date</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="flex-shrink-0 h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <span className="text-blue-600 font-semibold">{dashboardData.stats.averageGrade}%</span>
-                        </div>
-                        <div className="ml-4">
-                            <h3 className="text-sm font-medium text-gray-900">Average Grade</h3>
-                            <p className="text-sm text-gray-500">Current standing</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="flex-shrink-0 h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
-                            <span className="text-green-600 font-semibold">{dashboardData.stats.completedThisWeek}</span>
-                        </div>
-                        <div className="ml-4">
-                            <h3 className="text-sm font-medium text-gray-900">Completed</h3>
-                            <p className="text-sm text-gray-500">This week</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Upcoming Tasks */}
-                <UpcomingTasks tasks={dashboardData.upcomingTasks} />
-
-                {/* Recent Activity */}
-                <RecentActivity activities={dashboardData.recentActivity} />
-            </div>
+            {/* Main Content - Client Component for interactivity */}
+            <DashboardContent studentId={student.id} />
         </div>
     );
 }

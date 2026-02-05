@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Auto Format Code",
+  "description": "Automatically format TypeScript, JavaScript, and JSON files on save using Prettier",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.json"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx prettier --write \"$FILE_PATH\" && echo \"✅ Formatted: $FILE_PATH\""
+  }
+}

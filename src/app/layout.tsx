@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 // 1. Import the Client Component Wrapper for NextAuth
 // Assumes the file path is: src/components/providers/auth-provider.tsx
 import AuthProvider from "@/components/providers/auth-provider";
+import { QueryProvider } from "@/components/providers/query-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,7 +35,9 @@ export default function RootLayout({
       >
         {/* 2. Wrap the entire application content with the AuthProvider */}
         <AuthProvider>
-          {children}
+          <QueryProvider>
+            {children}
+          </QueryProvider>
         </AuthProvider>
         <Analytics />
       </body>

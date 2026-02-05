@@ -11,12 +11,26 @@ export async function POST(
         const quizId = params.id;
         const { attemptId, answers, timeSpent } = await request.json();
 
+        // Get the student record for this user
+        const student = await prisma.student.findFirst({
+            where: {
+                userId: session.user.id
+            }
+        });
+
+        if (!student) {
+            return NextResponse.json(
+                { error: "Student record not found. Please contact administrator." },
+                { status: 404 }
+            );
+        }
+
         // Verify attempt belongs to student
         const attempt = await prisma.quizAttempt.findFirst({
             where: {
                 id: attemptId,
                 quizId,
-                studentId: session.user.id,
+                studentId: student.id, // ✅ FIXED: Use student.id, not session.user.id
                 submittedAt: null // Only allow submission if not already submitted
             },
             include: {

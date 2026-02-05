@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Lint on Save",
+  "description": "Run ESLint on TypeScript and JavaScript files when edited",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx eslint \"$FILE_PATH\" --fix && echo \"✅ Linted: $FILE_PATH\""
+  }
+}
